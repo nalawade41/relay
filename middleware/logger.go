@@ -13,7 +13,7 @@ func RequestLogger(logger *slog.Logger, next http.Handler) http.Handler {
 		next.ServeHTTP(w, r)
 		logger.Info(
 			"request",
-			"mehtod", r.Method,
+			"method", r.Method,
 			"path", r.URL.Path,
 			"duration", time.Since(start).String(),
 		)

@@ -59,11 +59,17 @@ func Run(ctx context.Context, args []string, getenv func(string) string, stdin i
 		Handler: srv,
 	}
 
+	// Try to claim the port before hand to avoid run waiting if port is not available in steps 7 rutine
+	listener, err := net.Listen("tcp", net.JoinHostPort(config.Host, config.Port))
+	if err != nil {
+		return fmt.Errorf("listen: %w", err)
+	}
+
 	// 7. Start the server
 	go func() {
 		logger.Info("listening", "addr", httpServer.Addr)
-		if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-			fmt.Fprint(stdout, "error listening and serving: %s\n", err)
+		if err := httpServer.Serve(listener); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			fmt.Fprint(stdout, "error listening and serving: %w\n", err)
 		}
 	}()
 

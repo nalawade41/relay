@@ -7,7 +7,7 @@
 **Done when:**
 
 - [x] The repo is public on GitHub, with a README paragraph saying what relay is.
-- [ ] One command starts the API, and its health endpoint answers.
+- [x] One command starts the API, and its health endpoint answers.
 - [ ] A valid event sent with curl is accepted.
 - [ ] An invalid event is rejected with a clear error.
 - [ ] Tests cover the validation and pass.
@@ -50,22 +50,41 @@
 8. Added code to serve the `healthz` end point
 9. Updated LOG.md
 
-**Next (27 Nov, big day):** tests, the health endpoint checked with curl, then a review. Do the steps in order. Each one stands on its own, so stop wherever time ends and the rest moves to Saturday.
+## Week 2 (30 Nov-6 Dec 2026): Database up, then the event endpoint
+
+**Goal:** one command starts Postgres, every test runs against it, and the API accepts a valid event and rejects an invalid one. The three unticked event boxes from week 1 carry over to here. Storing the event moves to week 3.
+
+**Done when:**
+
+- [ ] One command starts Postgres with Docker Compose.
+- [ ] No test is skipped: the database tests in `runner` run and pass, and its coverage is above 95%.
+- [ ] The review has been run and its "Fix before commit" list is empty.
+- [ ] A valid event sent with curl is accepted.
+- [ ] An invalid event is rejected with a clear error.
+- [ ] Tests cover the validation and pass.
+- [ ] Notes for each reading are in `reading/`.
+
+### 30 Nov 2026 (Very Good day) - 80 Min
 
 1. Start the server and call `/healthz` with curl. Ticks the second box above.
 2. Run `go vet ./...` and fix what it reports in `runner`. `go test` will not run that package until it is clean.
-3. Read, with notes in `reading/`: four sections of Mat Ryer's post: "Designing for testability", "What is the unit when unit testing?", "Testing with the run function", "Waiting for readiness".
-4. Write tests for the handler, encoder, middleware and router, then one test that starts the whole program through `run` and waits on `/healthz`.
-5. Measure coverage per package. Target: above 95%.
-6. Run the review skill.
-7. Fix what the review puts under "Fix before commit". Commit and push.
+3. REad the testing helper from Mat's blog and then for test table and there usage. Still/yet to read about coverage and tools.
+4. Wrote tests for the config, handler, encoder, middleware and router, runner, server, store.
+5. Measured coverage per package. Target: reached 100% for all except main.
+6. Apart from db ping related cases all are passing succesfully.
+
+**Next (1 Dec, reading day):** Docker Compose, with notes in `reading/`. Read the Docker Compose Quickstart: <https://docs.docker.com/compose/gettingstarted/>. Steps 1, 2, 3, 5 and 7 are the ones relay needs (services, health checks, named volumes, inspecting a running stack). Its example uses Redis, not Postgres; read it for how Compose works. Minimum: notes on step 2.
+
+**Then, in this order:**
+
+1. Wed 2 Dec, build day: a Compose file that starts Postgres with a health check and a named volume. Run the two skipped tests in `runner` against it and measure coverage again. Minimum: Postgres starts with one command.
+2. Thu 3 Dec, build day: run the review skill, fix what it lists under "Fix before commit", commit and push.
+3. Fri 4 Dec, reading day: Mat Ryer's post from "Validating data" to "`sync.Once` to defer setup", with notes. Add notes for the testing sections already read.
+4. Sat 5 Dec, build day: decide an event's fields on paper, then an endpoint that accepts an event and validates it.
+5. Sun 6 Dec: check-in. Tests for the validation, and storing the event, open week 3.
 
 **Look up if stuck (no notes needed):**
 
-- Calling a handler from a test: <https://pkg.go.dev/net/http/httptest>
 - Measuring coverage and seeing which lines are missed: <https://go.dev/blog/cover>
-- One test function, many cases: <https://go.dev/wiki/TableDrivenTests>
-
-**Minimum:** steps 1 and 2, plus one test for the health handler.
-
-**Rest of the week:** Sat 28 anything left from Friday first, then reading with notes: the sections of Mat Ryer's post from "Validating data" to "`sync.Once` to defer setup". Sun 29 check-in. The event endpoint with validation moves to the start of week 2.
+- The official Postgres image: its environment variables and start-up scripts: <https://github.com/docker-library/docs/blob/master/postgres/README.md>
+- Waiting until a service is ready (health checks, `depends_on`): <https://docs.docker.com/compose/how-tos/startup-order/>
